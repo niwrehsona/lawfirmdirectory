@@ -1,0 +1,43 @@
+---
+import Base from "./Base.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import { localBusinessSchema, breadcrumbSchema } from "../lib/jsonLd";
+import { slugify, deslugify, stateFullName } from "../lib/slugify";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  firm: CollectionEntry<"firms">["data"];
+}
+
+const { firm } = Astro.props;
+const siteUrl = Astro.site?.href.replace(/\/$/, "") ?? "http://localhost:4321";
+const firmUrl = `${siteUrl}/firm/${firm.slug}`;
+
+const stateSlug = slugify(firm.address.state);
+const citySlug = slugify(firm.address.city);
+const cityLabel = deslugify(citySlug);
+const stateLabel = stateFullName(firm.address.state);
+
+const crumbs = [
+  { name: "Home", url: siteUrl },
+  { name: "Lawyers", url: `${siteUrl}/lawyers` },
+  { name: stateLabel, url: `${siteUrl}/lawyers/${stateSlug}` },
+  { name: cityLabel, url: `${siteUrl}/lawyers/${stateSlug}/${citySlug}` },
+  { name: firm.name, url: firmUrl },
+];
+
+const jsonLd = [localBusinessSchema(firm, firmUrl), breadcrumbSchema(crumbs)];
+---
+
+<Base
+  title={`${firm.name} – ${cityLabel}, ${firm.address.state} | Law Firm Locator`}
+  description={firm.description ??
+    `${firm.name} is a law firm in ${cityLabel}, ${firm.address.state}. View contact info, office hours, and practice areas.`}
+  canonical={firmUrl}
+  jsonLd={jsonLd}
+>
+  <div class="section py-6">
+    <Breadcrumbs crumbs={crumbs} />
+  </div>
+  <slot />
+</Base>

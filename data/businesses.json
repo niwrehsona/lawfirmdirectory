@@ -1,0 +1,134 @@
+[
+  {
+    "id": "biz_001",
+    "slug": "roberts-law-group",
+    "name": "Roberts Law Group",
+    "logo": null,
+    "description": "Experienced attorneys serving the greater Chicago metro area in personal injury, bankruptcy, and family law since 1998. Our founding partner James Roberts has recovered over $50 million for clients across Illinois.",
+    "phone": "+1 (312) 555-0178",
+    "email": "contact@robertslawgroup.com",
+    "website": "https://www.robertslawgroup.com",
+    "address": {
+      "street": "221 N. Michigan Ave, Suite 800",
+      "city": "Chicago",
+      "state": "IL",
+      "postal": "60601",
+      "country": "US"
+    },
+    "embed": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2970.1234",
+    "direction": "https://maps.google.com/?q=221+N+Michigan+Ave+Chicago+IL",
+    "office_hours": {
+      "monday": "9:00 AM – 6:00 PM",
+      "tuesday": "9:00 AM – 6:00 PM",
+      "wednesday": "9:00 AM – 6:00 PM",
+      "thursday": "9:00 AM – 6:00 PM",
+      "friday": "9:00 AM – 5:00 PM",
+      "saturday": "10:00 AM – 2:00 PM",
+      "sunday": null
+    },
+    "practice_areas": ["personal injury", "bankruptcy", "divorce"],
+    "isFeatured": true,
+    "isPremium": true,
+    "createdAt": "2024-01-15T08:00:00Z",
+    "updatedAt": "2025-03-10T14:22:00Z"
+  },
+  {
+    "id": "biz_002",
+    "slug": "garcia-immigration-law",
+    "name": "Garcia Immigration Law",
+    "logo": null,
+    "description": "Dedicated immigration attorneys helping families, workers, and businesses navigate the U.S. immigration system. Based in Los Angeles, serving clients nationwide.",
+    "phone": "+1 (213) 555-0912",
+    "email": "info@garciaimmigration.com",
+    "website": "https://www.garciaimmigration.com",
+    "address": {
+      "street": "350 S Grand Ave, Floor 12",
+      "city": "Los Angeles",
+      "state": "CA",
+      "postal": "90071",
+      "country": "US"
+    },
+    "embed": null,
+    "direction": "https://maps.google.com/?q=350+S+Grand+Ave+Los+Angeles+CA",
+    "office_hours": {
+      "monday": "8:00 AM – 6:00 PM",
+      "tuesday": "8:00 AM – 6:00 PM",
+      "wednesday": "8:00 AM – 6:00 PM",
+      "thursday": "8:00 AM – 6:00 PM",
+      "friday": "8:00 AM – 5:00 PM",
+      "saturday": "By appointment",
+      "sunday": null
+    },
+    "practice_areas": ["immigration", "family law"],
+    "isFeatured": true,
+    "isPremium": false,
+    "createdAt": "2024-03-01T10:00:00Z",
+    "updatedAt": "2025-02-14T09:00:00Z"
+  },
+  {
+    "id": "biz_003",
+    "slug": "patel-criminal-defense",
+    "name": "Patel Criminal Defense",
+    "logo": null,
+    "description": "Aggressive criminal defense representation in New York. Former prosecutor with 15 years of experience defending clients in state and federal courts.",
+    "phone": "+1 (212) 555-0344",
+    "email": "defense@patellaw.com",
+    "website": "https://www.patellaw.com",
+    "address": {
+      "street": "100 Church St, Suite 500",
+      "city": "New York",
+      "state": "NY",
+      "postal": "10007",
+      "country": "US"
+    },
+    "embed": null,
+    "direction": "https://maps.google.com/?q=100+Church+St+New+York+NY",
+    "office_hours": {
+      "monday": "9:00 AM – 7:00 PM",
+      "tuesday": "9:00 AM – 7:00 PM",
+      "wednesday": "9:00 AM – 7:00 PM",
+      "thursday": "9:00 AM – 7:00 PM",
+      "friday": "9:00 AM – 5:00 PM",
+      "saturday": "10:00 AM – 3:00 PM",
+      "sunday": "Emergency only"
+    },
+    "practice_areas": ["criminal defense", "DUI defense"],
+    "isFeatured": false,
+    "isPremium": true,
+    "createdAt": "2024-05-10T08:00:00Z",
+    "updatedAt": "2025-01-08T11:00:00Z"
+  },
+  {
+    "id": "biz_004",
+    "slug": "thornton-estate-planning",
+    "name": "Thornton Estate Planning",
+    "logo": null,
+    "description": "Comprehensive estate planning services in Houston. We help families protect their assets through wills, trusts, and advance directives.",
+    "phone": "+1 (713) 555-0567",
+    "email": "hello@thorntonestates.com",
+    "website": "https://www.thorntonestates.com",
+    "address": {
+      "street": "1600 Smith St, Suite 2200",
+      "city": "Houston",
+      "state": "TX",
+      "postal": "77002",
+      "country": "US"
+    },
+    "embed": null,
+    "direction": "https://maps.google.com/?q=1600+Smith+St+Houston+TX",
+    "office_hours": {
+      "monday": "9:00 AM – 5:00 PM",
+      "tuesday": "9:00 AM – 5:00 PM",
+      "wednesday": "9:00 AM – 5:00 PM",
+      "thursday": "9:00 AM – 5:00 PM",
+      "friday": "9:00 AM – 4:00 PM",
+      "saturday": null,
+      "sunday": null
+    },
+    "practice_areas": ["estate planning", "probate", "business law"],
+    "isFeatured": false,
+    "isPremium": false,
+    "createdAt": "2024-07-22T08:00:00Z",
+    "updatedAt": "2025-03-01T10:00:00Z"
+  }
+]

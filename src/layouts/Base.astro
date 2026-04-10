@@ -1,0 +1,272 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+  jsonLd?: object | object[];
+}
+
+const {
+  title,
+  description = "Find top-rated law firms near you. Browse by practice area, city, and state.",
+  canonical,
+  ogImage = "/og-default.png",
+  jsonLd,
+} = Astro.props;
+
+const siteUrl = Astro.site?.href.replace(/\/$/, "") ?? "http://localhost:4321";
+const resolvedUrl = canonical ?? new URL(Astro.url.pathname, siteUrl).href;
+
+const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={resolvedUrl} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={resolvedUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(ogImage, siteUrl).href} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL(ogImage, siteUrl).href} />
+
+    <!-- JSON-LD -->
+    {
+      schemas.map((schema) => (
+        <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+      ))
+    }
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+
+  <body class="flex flex-col min-h-screen">
+    <!-- ── Nav ───────────────────────────────────────────── -->
+    <header
+      class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-slate-200"
+    >
+      <div class="section flex items-center justify-between h-16">
+        <!-- Logo -->
+        <a href="/" class="flex items-center gap-2 group">
+          <div
+            class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center"
+          >
+            <svg
+              class="w-4 h-4 text-white"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"
+              ></path>
+            </svg>
+          </div>
+          <span
+            class="font-semibold text-slate-900 text-sm tracking-tight group-hover:text-brand-600 transition-colors"
+          >
+            LawFirmLocator
+          </span>
+        </a>
+
+        <!-- Desktop nav -->
+        <nav class="hidden md:flex items-center gap-1 text-sm">
+          <a
+            href="/lawyers"
+            class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+            >Browse all</a
+          >
+          <a
+            href="/lawyers/personal-injury"
+            class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+            >Personal Injury</a
+          >
+          <a
+            href="/lawyers/bankruptcy"
+            class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+            >Bankruptcy</a
+          >
+          <a
+            href="/lawyers/divorce"
+            class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+            >Divorce</a
+          >
+          <a
+            href="/blog"
+            class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+            >Blog</a
+          >
+        </nav>
+
+        <!-- Right actions -->
+        <div class="flex items-center gap-2">
+          <a href="/search" class="btn-ghost hidden sm:flex text-slate-500">
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </a>
+          <a href="/contact" class="btn-primary text-xs px-3 py-1.5"
+            >List Your Firm</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <!-- ── Page Content ───────────────────────────────────── -->
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <!-- ── Footer ─────────────────────────────────────────── -->
+    <footer class="bg-slate-900 text-slate-400 mt-16">
+      <div class="section py-12">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
+          <div class="col-span-2 md:col-span-1">
+            <div class="flex items-center gap-2 mb-3">
+              <div
+                class="w-7 h-7 rounded-md bg-brand-600 flex items-center justify-center"
+              >
+                <svg
+                  class="w-3.5 h-3.5 text-white"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"
+                  ></path>
+                </svg>
+              </div>
+              <span class="text-white font-semibold text-sm"
+                >LawFirmLocator</span
+              >
+            </div>
+            <p class="text-xs leading-relaxed">
+              Find top-rated law firms near you. Browse by practice area, city,
+              or state.
+            </p>
+          </div>
+
+          <div>
+            <h4
+              class="text-white text-xs font-semibold uppercase tracking-wider mb-3"
+            >
+              Browse
+            </h4>
+            <ul class="space-y-2 text-xs">
+              <li>
+                <a href="/lawyers" class="hover:text-white transition-colors"
+                  >All Firms</a>
+              </li>
+              <li>
+                <a
+                  href="/lawyers/personal-injury"
+                  class="hover:text-white transition-colors">Personal Injury</a>
+              </li>
+              <li>
+                <a
+                  href="/lawyers/bankruptcy"
+                  class="hover:text-white transition-colors">Bankruptcy</a>
+              </li>
+              <li>
+                <a
+                  href="/lawyers/divorce"
+                  class="hover:text-white transition-colors">Divorce</a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4
+              class="text-white text-xs font-semibold uppercase tracking-wider mb-3"
+            >
+              Resources
+            </h4>
+            <ul class="space-y-2 text-xs">
+              <li>
+                <a href="/blog" class="hover:text-white transition-colors"
+                  >Blog</a>
+              </li>
+              <li>
+                <a href="/guides" class="hover:text-white transition-colors"
+                  >Legal Guides</a>
+              </li>
+              <li>
+                <a href="/search" class="hover:text-white transition-colors"
+                  >Search</a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4
+              class="text-white text-xs font-semibold uppercase tracking-wider mb-3"
+            >
+              Company
+            </h4>
+            <ul class="space-y-2 text-xs">
+              <li>
+                <a href="/about" class="hover:text-white transition-colors"
+                  >About</a>
+              </li>
+              <li>
+                <a href="/contact" class="hover:text-white transition-colors"
+                  >Contact</a>
+              </li>
+              <li>
+                <a href="/contact" class="hover:text-white transition-colors"
+                  >List Your Firm</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div
+          class="border-t border-slate-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"
+        >
+          <p>
+            &copy; {new Date().getFullYear()} LawFirmLocator. All rights reserved.
+          </p>
+          <p class="text-slate-500">
+            Not legal advice. Directory listings for informational purposes
+            only.
+          </p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

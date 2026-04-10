@@ -1,0 +1,129 @@
+---
+interface Props {
+  defaultLocation?: string;
+  defaultArea?:     string;
+  hero?:            boolean; // large homepage variant vs compact inline
+}
+
+const { defaultLocation = '', defaultArea = '', hero = false } = Astro.props;
+
+const PRACTICE_AREAS = [
+  'Personal Injury',
+  'Bankruptcy',
+  'Divorce',
+  'Criminal Defense',
+  'Immigration',
+  'Estate Planning',
+  'Business Law',
+  'Employment Law',
+  'Real Estate',
+  'Family Law',
+];
+---
+<div class:list={[
+  'bg-white rounded-2xl border border-slate-200 shadow-sm',
+  hero ? 'p-2' : 'p-1.5',
+]}>
+  <form
+    id="search-form"
+    class:list={[
+      'flex gap-1.5',
+      hero ? 'flex-col sm:flex-row' : 'flex-row',
+    ]}
+    action="/search"
+    method="get"
+  >
+    <!-- Location input -->
+    <div class:list={['relative flex-1', hero ? 'min-w-0' : '']}>
+      <div class="pointer-events-none absolute inset-y-0 left-3 flex items-center">
+        <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </div>
+      <input
+        type="text"
+        name="location"
+        value={defaultLocation}
+        placeholder="City or state…"
+        class:list={[
+          'input pl-9 border-0 focus:ring-1',
+          hero ? 'h-12 text-sm' : 'h-9 text-xs',
+        ]}
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- Divider -->
+    <div class:list={[
+      'bg-slate-200 flex-shrink-0',
+      hero ? 'hidden sm:block w-px my-1' : 'w-px my-0.5',
+    ]} />
+
+    <!-- Practice area select -->
+    <div class:list={['relative flex-1', hero ? 'min-w-0' : '']}>
+      <div class="pointer-events-none absolute inset-y-0 left-3 flex items-center">
+        <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+        </svg>
+      </div>
+      <select
+        name="area"
+        class:list={[
+          'input pl-9 border-0 focus:ring-1 appearance-none cursor-pointer bg-white',
+          hero ? 'h-12 text-sm' : 'h-9 text-xs',
+        ]}
+      >
+        <option value="" selected={defaultArea === ''}>All practice areas</option>
+        {PRACTICE_AREAS.map((area) => (
+          <option value={area.toLowerCase().replace(/\s+/g, '-')} selected={defaultArea === area.toLowerCase().replace(/\s+/g, '-')}>
+            {area}
+          </option>
+        ))}
+      </select>
+      <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <button
+      type="submit"
+      class:list={[
+        'btn-primary flex-shrink-0 font-semibold',
+        hero ? 'h-12 px-6 text-sm' : 'h-9 px-4 text-xs',
+      ]}
+    >
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      {hero ? 'Find a Lawyer' : 'Search'}
+    </button>
+  </form>
+</div>
+
+<script>
+  // Client-side: redirect to the correct slug-based URL on submit
+  const form = document.getElementById('search-form') as HTMLFormElement;
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data     = new FormData(form);
+    const location = (data.get('location') as string).trim().toLowerCase().replace(/\s+/g, '-');
+    const area     = (data.get('area') as string).trim();
+
+    // Build URL: /lawyers/[area]/[state-or-city] or /search?q=...
+    if (area && location) {
+      window.location.href = `/lawyers/${area}/${location}`;
+    } else if (area) {
+      window.location.href = `/lawyers/${area}`;
+    } else if (location) {
+      window.location.href = `/lawyers/${location}`;
+    } else {
+      window.location.href = '/lawyers';
+    }
+  });
+</script>

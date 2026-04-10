@@ -1,0 +1,56 @@
+---
+import Base from "../../layouts/Base.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { getCollection } from "astro:content";
+
+const guides = (await getCollection("guides", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime(),
+);
+
+const siteUrl = Astro.site?.href.replace(/\/$/, "") ?? "http://localhost:4321";
+const crumbs = [
+  { name: "Home", url: siteUrl },
+  { name: "Guides", url: `${siteUrl}/guides` },
+];
+---
+
+<Base
+  title="Legal Guides | LawFirmLocator"
+  description="In-depth legal guides to help you understand your rights and find the right attorney."
+>
+  <div class="bg-white border-b border-slate-200">
+    <div class="section py-8">
+      <Breadcrumbs {crumbs} />
+      <h1 class="text-2xl font-bold text-slate-900 mt-4 mb-1">Legal Guides</h1>
+      <p class="text-slate-500 text-sm">
+        In-depth guides for every practice area
+      </p>
+    </div>
+  </div>
+
+  <div class="section py-10">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl">
+      {
+        guides.map((guide) => (
+          <a
+            href={`/guides/${guide.slug}`}
+            class="card group p-6 flex flex-col gap-3 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 no-underline"
+          >
+            {guide.data.practiceArea && (
+              <span class="badge-brand capitalize w-fit">
+                {guide.data.practiceArea.replace(/-/g, " ")}
+              </span>
+            )}
+            <h2 class="text-sm font-semibold text-slate-900 group-hover:text-brand-600 transition-colors leading-snug">
+              {guide.data.title}
+            </h2>
+            <p class="text-xs text-slate-500 leading-relaxed flex-1">
+              {guide.data.description}
+            </p>
+            <span class="text-xs text-brand-600 font-medium">Read guide →</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Base>

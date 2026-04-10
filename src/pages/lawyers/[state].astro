@@ -1,0 +1,139 @@
+---
+import Base from "../../layouts/Base.astro";
+import FirmCard from "../../components/FirmCard.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import SearchBar from "../../components/SearchBar.astro";
+import { getCollection } from "astro:content";
+import {
+  groupByState,
+  groupByCity,
+  groupByPracticeArea,
+} from "../../lib/groupBy";
+import { slugify, deslugify, stateFullName } from "../../lib/slugify";
+import { webPageSchema, breadcrumbSchema } from "../../lib/jsonLd";
+
+export async function getStaticPaths() {
+  const allFirms = await getCollection("firms");
+  const byState = groupByState(allFirms);
+
+  return Object.entries(byState).map(([state, firms]) => ({
+    params: { state },
+    props: { firms, state },
+  }));
+}
+
+const { firms, state } = Astro.props;
+const siteUrl = Astro.site?.href.replace(/\/$/, "") ?? "http://localhost:4321";
+
+const stateLabel = stateFullName(state.toUpperCase());
+const byCity = groupByCity(firms);
+const byArea = groupByPracticeArea(firms);
+const cities = Object.keys(byCity).sort();
+
+const title = `Lawyers in ${stateLabel}`;
+const description = `Browse ${firms.length} law firms in ${stateLabel}. Filter by city or practice area.`;
+const canonical = `${siteUrl}/lawyers/${state}`;
+
+const crumbs = [
+  { name: "Home", url: siteUrl },
+  { name: "Lawyers", url: `${siteUrl}/lawyers` },
+  { name: stateLabel, url: canonical },
+];
+
+const jsonLd = [
+  webPageSchema(title, description, canonical),
+  breadcrumbSchema(crumbs),
+];
+---
+
+<Base {title} {description} {canonical} {jsonLd}>
+  <!-- Page header -->
+  <div class="bg-white border-b border-slate-200">
+    <div class="section py-8">
+      <Breadcrumbs {crumbs} />
+      <h1 class="text-2xl font-bold text-slate-900 mt-4 mb-1">{title}</h1>
+      <p class="text-slate-500 text-sm mb-6">
+        {firms.length} firm{firms.length !== 1 ? "s" : ""} across {
+          cities.length
+        } cit{cities.length !== 1 ? "ies" : "y"}
+      </p>
+      <div class="max-w-2xl">
+        <SearchBar defaultLocation={stateLabel} />
+      </div>
+    </div>
+  </div>
+
+  <div class="section py-10 grid grid-cols-1 lg:grid-cols-4 gap-8">
+    <!-- Sidebar -->
+    <aside class="lg:col-span-1 space-y-6">
+      <!-- Cities in this state -->
+      <div class="card p-5">
+        <h2
+          class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3"
+        >
+          Cities in {stateLabel}
+        </h2>
+        <ul class="space-y-0.5">
+          {
+            cities.map((city) => (
+              <li>
+                <a
+                  href={`/lawyers/${state}/${city}`}
+                  class="flex items-center justify-between px-2 py-1.5 rounded-lg text-sm
+                       text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition-colors group capitalize"
+                >
+                  <span>{city.replace(/-/g, " ")}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-brand-500">
+                    {byCity[city].length}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Practice areas -->
+      <div class="card p-5">
+        <h2
+          class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3"
+        >
+          Practice areas
+        </h2>
+        <ul class="space-y-0.5">
+          {
+            Object.entries(byArea)
+              .sort()
+              .map(([area, aFirms]) => (
+                <li>
+                  <a
+                    href={`/lawyers/${area}/${state}`}
+                    class="flex items-center justify-between px-2 py-1.5 rounded-lg text-sm
+                       text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition-colors group capitalize"
+                  >
+                    <span>{area.replace(/-/g, " ")}</span>
+                    <span class="text-xs text-slate-400 group-hover:text-brand-500">
+                      {aFirms.length}
+                    </span>
+                  </a>
+                </li>
+              ))
+          }
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Firms grid -->
+    <main class="lg:col-span-3">
+      <div class="flex items-center justify-between mb-5">
+        <p class="text-sm text-slate-500">
+          <span class="font-medium text-slate-700">{firms.length}</span> firms in
+          {stateLabel}
+        </p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {firms.map((firm) => <FirmCard {firm} />)}
+      </div>
+    </main>
+  </div>
+</Base>

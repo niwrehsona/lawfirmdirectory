@@ -1,0 +1,69 @@
+---
+import Base from "../layouts/Base.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+
+const siteUrl = Astro.site?.href.replace(/\/$/, "") ?? "http://localhost:4321";
+const crumbs = [
+  { name: "Home", url: siteUrl },
+  { name: "About", url: `${siteUrl}/about` },
+];
+---
+
+<Base
+  title="About LawFirmLocator"
+  description="LawFirmLocator is a free directory helping people find verified law firms by practice area and location."
+>
+  <div class="bg-white border-b border-slate-200">
+    <div class="section py-8">
+      <Breadcrumbs {crumbs} />
+      <h1 class="text-2xl font-bold text-slate-900 mt-4">
+        About LawFirmLocator
+      </h1>
+    </div>
+  </div>
+
+  <div class="section py-12">
+    <div
+      class="max-w-2xl mx-auto prose prose-slate prose-sm sm:prose
+                prose-headings:font-semibold prose-a:text-brand-600"
+    >
+      <p class="lead text-base text-slate-600">
+        LawFirmLocator is a free, independent directory designed to help people
+        find the right legal representation without the friction of referral
+        networks or opaque ranking systems.
+      </p>
+
+      <h2>Our mission</h2>
+      <p>
+        We believe access to legal information should be simple. Whether you
+        need a personal injury attorney after an accident, help navigating
+        bankruptcy, or a family lawyer for a difficult situation — finding
+        qualified help near you should take minutes, not days.
+      </p>
+
+      <h2>How listings work</h2>
+      <p>
+        Any licensed law firm can submit a free listing. Premium and featured
+        placements are available for firms that want increased visibility. We do
+        not accept payment to influence search rankings — only clearly labelled
+        placements.
+      </p>
+
+      <h2>Disclaimer</h2>
+      <p>
+        LawFirmLocator is an informational directory only. Nothing on this site
+        constitutes legal advice. Always consult a qualified attorney for advice
+        specific to your situation. We do not verify bar membership or
+        disciplinary status — please verify credentials independently via your
+        state bar association.
+      </p>
+
+      <h2>Contact us</h2>
+      <p>
+        Have a question, want to update a listing, or report inaccurate
+        information?
+        <a href="/contact">Get in touch →</a>
+      </p>
+    </div>
+  </div>
+</Base>

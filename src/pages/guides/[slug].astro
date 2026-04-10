@@ -1,0 +1,106 @@
+---
+import Base from "../../layouts/Base.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { getCollection } from "astro:content";
+import { slugify } from "../../lib/slugify";
+
+export async function getStaticPaths() {
+  const guides = await getCollection("guides", ({ data }) => !data.draft);
+  return guides.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+const { guide } = Astro.props;
+const { Content } = await guide.render();
+const siteUrl = Astro.site?.href.replace(/\/$/, "") ?? "http://localhost:4321";
+const canonical = `${siteUrl}/guides/${guide.slug}`;
+
+const crumbs = [
+  { name: "Home", url: siteUrl },
+  { name: "Guides", url: `${siteUrl}/guides` },
+  { name: guide.data.title, url: canonical },
+];
+---
+
+<Base
+  title={`${guide.data.title} | LawFirmLocator Guides`}
+  description={guide.data.description}
+  {canonical}
+>
+  <div class="bg-white border-b border-slate-200">
+    <div class="section py-8">
+      <Breadcrumbs {crumbs} />
+    </div>
+  </div>
+
+  <div class="section py-10">
+    <div class="max-w-2xl mx-auto">
+      {
+        guide.data.practiceArea && (
+          <div class="mb-4">
+            <a
+              href={`/lawyers/${guide.data.practiceArea}`}
+              class="badge-brand capitalize"
+            >
+              {guide.data.practiceArea.replace(/-/g, " ")}
+            </a>
+          </div>
+        )
+      }
+
+      <h1 class="text-3xl font-bold text-slate-900 leading-tight mb-3">
+        {guide.data.title}
+      </h1>
+
+      <p class="text-sm text-slate-500 mb-8 pb-8 border-b border-slate-200">
+        {
+          guide.data.pubDate.toLocaleDateString("en-US", {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+          })
+        }
+      </p>
+
+      <div
+        class="prose prose-slate prose-sm sm:prose max-w-none
+                  prose-headings:font-semibold prose-headings:text-slate-900
+                  prose-a:text-brand-600 prose-a:no-underline hover:prose-a:underline"
+      >
+        <Content />
+      </div>
+
+      <!-- CTA: Find a lawyer for this area -->
+      {
+        guide.data.practiceArea && (
+          <div class="mt-12 p-6 rounded-2xl bg-brand-50 border border-brand-100">
+            <h3 class="text-sm font-semibold text-brand-900 mb-2">
+              Ready to find a {guide.data.practiceArea.replace(/-/g, " ")}{" "}
+              lawyer?
+            </h3>
+            <p class="text-xs text-brand-700 mb-4">
+              Use our directory to find and compare law firms near you.
+            </p>
+            <a
+              href={`/lawyers/${guide.data.practiceArea}`}
+              class="btn-primary text-xs px-4 py-2"
+            >
+              Browse lawyers →
+            </a>
+          </div>
+        )
+      }
+
+      <div class="mt-8 pt-6 border-t border-slate-200">
+        <a
+          href="/guides"
+          class="text-sm text-brand-600 hover:text-brand-700 font-medium"
+        >
+          ← Back to all guides
+        </a>
+      </div>
+    </div>
+  </div>
+</Base>

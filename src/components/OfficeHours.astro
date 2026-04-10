@@ -1,0 +1,61 @@
+---
+interface OfficeHours {
+  monday:    string | null;
+  tuesday:   string | null;
+  wednesday: string | null;
+  thursday:  string | null;
+  friday:    string | null;
+  saturday:  string | null;
+  sunday:    string | null;
+}
+
+interface Props {
+  hours: OfficeHours;
+}
+
+const { hours } = Astro.props;
+
+const DAYS = [
+  { key: 'monday',    label: 'Monday' },
+  { key: 'tuesday',   label: 'Tuesday' },
+  { key: 'wednesday', label: 'Wednesday' },
+  { key: 'thursday',  label: 'Thursday' },
+  { key: 'friday',    label: 'Friday' },
+  { key: 'saturday',  label: 'Saturday' },
+  { key: 'sunday',    label: 'Sunday' },
+] as const;
+
+const todayIndex = new Date().getDay(); // 0 = Sunday
+const dayOrder   = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+const todayKey   = dayOrder[todayIndex];
+---
+<div class="divide-y divide-slate-100">
+  {DAYS.map(({ key, label }) => {
+    const value    = hours[key];
+    const isToday  = key === todayKey;
+    const isClosed = !value || value.toLowerCase() === 'closed';
+
+    return (
+      <div class:list={[
+        'flex items-center justify-between py-2.5 px-1 text-sm',
+        isToday ? 'bg-brand-50 -mx-1 px-2 rounded-lg' : '',
+      ]}>
+        <span class:list={[
+          'font-medium w-28',
+          isToday ? 'text-brand-700' : 'text-slate-700',
+        ]}>
+          {label}
+          {isToday && (
+            <span class="ml-1.5 text-[10px] font-semibold text-brand-600 uppercase tracking-wide">Today</span>
+          )}
+        </span>
+        <span class:list={[
+          'text-right',
+          isClosed ? 'text-slate-400 italic' : isToday ? 'text-brand-700 font-medium' : 'text-slate-600',
+        ]}>
+          {isClosed ? 'Closed' : value}
+        </span>
+      </div>
+    );
+  })}
+</div>

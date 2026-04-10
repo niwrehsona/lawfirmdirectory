@@ -1,0 +1,38 @@
+---
+import { slugify } from '../lib/slugify';
+
+interface Props {
+  areas: string[];
+  size?: 'sm' | 'md';
+  linkable?: boolean;
+  max?: number;
+}
+
+const { areas, size = 'md', linkable = true, max = 6 } = Astro.props;
+const visible  = areas.slice(0, max);
+const overflow = areas.length - max;
+---
+<div class="flex flex-wrap gap-1.5">
+  {visible.map((area) => {
+    const slug = slugify(area);
+    const cls  = size === 'sm'
+      ? 'text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium hover:bg-brand-50 hover:text-brand-700 transition-colors'
+      : 'text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium hover:bg-brand-50 hover:text-brand-700 transition-colors';
+
+    return linkable ? (
+      <a href={`/lawyers/${slug}`} class={cls}>
+        {area}
+      </a>
+    ) : (
+      <span class={cls.replace(' hover:bg-brand-50 hover:text-brand-700 transition-colors', '')}>
+        {area}
+      </span>
+    );
+  })}
+
+  {overflow > 0 && (
+    <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-50 text-slate-400 font-medium border border-slate-200">
+      +{overflow} more
+    </span>
+  )}
+</div>

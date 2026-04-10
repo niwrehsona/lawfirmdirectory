@@ -1,0 +1,67 @@
+---
+import Base from "../../../layouts/Base.astro";
+import FirmCard from "../../../components/FirmCard.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import { getCollection } from "astro:content";
+import { groupByPracticeArea, groupByState } from "../../../lib/groupBy";
+import { slugify, deslugify, stateFullName } from "../../../lib/slugify";
+import { webPageSchema, breadcrumbSchema } from "../../../lib/jsonLd";
+
+export async function getStaticPaths() {
+  const allFirms = await getCollection("firms");
+  const byArea = groupByPracticeArea(allFirms);
+  const paths = [];
+
+  for (const [area, aFirms] of Object.entries(byArea)) {
+    const byState = groupByState(aFirms);
+    for (const [state, sFirms] of Object.entries(byState)) {
+      paths.push({
+        params: { area, state },
+        props: { firms: sFirms },
+      });
+    }
+  }
+  return paths;
+}
+
+const { firms } = Astro.props;
+const { area, state } = Astro.params;
+const siteUrl = Astro.site?.href.replace(/\/$/, "") ?? "http://localhost:4321";
+
+const areaLabel = deslugify(area);
+const stateLabel = stateFullName(state.toUpperCase());
+
+const title = `${areaLabel} Lawyers in ${stateLabel}`;
+const description = `Find ${firms.length} ${areaLabel.toLowerCase()} attorneys in ${stateLabel}. Compare firms, read about their expertise.`;
+const canonical = `${siteUrl}/lawyers/${area}/${state}`;
+
+const crumbs = [
+  { name: "Home", url: siteUrl },
+  { name: "Lawyers", url: `${siteUrl}/lawyers` },
+  { name: areaLabel, url: `${siteUrl}/lawyers/${area}` },
+  { name: stateLabel, url: canonical },
+];
+
+const jsonLd = [
+  webPageSchema(title, description, canonical),
+  breadcrumbSchema(crumbs),
+];
+---
+
+<Base {title} {description} {canonical} {jsonLd}>
+  <div class="bg-white border-b border-slate-200">
+    <div class="section py-8">
+      <Breadcrumbs {crumbs} />
+      <h1 class="text-2xl font-bold text-slate-900 mt-4 mb-1">{title}</h1>
+      <p class="text-slate-500 text-sm">
+        {firms.length} firm{firms.length !== 1 ? "s" : ""} in {stateLabel}
+      </p>
+    </div>
+  </div>
+
+  <div class="section py-10">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {firms.map((firm) => <FirmCard {firm} />)}
+    </div>
+  </div>
+</Base>

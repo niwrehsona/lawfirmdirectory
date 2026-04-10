@@ -1,0 +1,116 @@
+---
+import Base from "../../layouts/Base.astro";
+import FirmCard from "../../components/FirmCard.astro";
+import SearchBar from "../../components/SearchBar.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { getCollection } from "astro:content";
+import { slugify, stateFullName } from "../../lib/slugify";
+import { groupByState, groupByPracticeArea } from "../../lib/groupBy";
+
+const allFirms = await getCollection("firms");
+const byState = groupByState(allFirms);
+const byArea = groupByPracticeArea(allFirms);
+
+const states = Object.keys(byState).sort();
+const areas = Object.keys(byArea).sort();
+
+const siteUrl = Astro.site?.href.replace(/\/$/, "") ?? "http://localhost:4321";
+const crumbs = [
+  { name: "Home", url: siteUrl },
+  { name: "Lawyers", url: `${siteUrl}/lawyers` },
+];
+---
+
+<Base
+  title="Browse All Law Firms | LawFirmLocator"
+  description="Browse all law firms listed on LawFirmLocator by state or practice area."
+>
+  <!-- Page header -->
+  <div class="bg-white border-b border-slate-200">
+    <div class="section py-8">
+      <Breadcrumbs crumbs={crumbs} />
+      <h1 class="text-2xl font-bold text-slate-900 mt-4 mb-1">
+        Browse all law firms
+      </h1>
+      <p class="text-slate-500 text-sm mb-6">
+        {allFirms.length} firms across {states.length} states
+      </p>
+      <div class="max-w-2xl">
+        <SearchBar />
+      </div>
+    </div>
+  </div>
+
+  <div class="section py-10 grid grid-cols-1 lg:grid-cols-4 gap-8">
+    <!-- Sidebar: filter by state / area -->
+    <aside class="lg:col-span-1 space-y-6">
+      <!-- By state -->
+      <div class="card p-5">
+        <h2
+          class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3"
+        >
+          By state
+        </h2>
+        <ul class="space-y-0.5">
+          {
+            states.map((s) => (
+              <li>
+                <a
+                  href={`/lawyers/${s}`}
+                  class="flex items-center justify-between px-2 py-1.5 rounded-lg text-sm
+                       text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition-colors group"
+                >
+                  <span>{stateFullName(s.toUpperCase())}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-brand-500">
+                    {byState[s].length}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- By practice area -->
+      <div class="card p-5">
+        <h2
+          class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3"
+        >
+          By practice area
+        </h2>
+        <ul class="space-y-0.5">
+          {
+            areas.map((a) => (
+              <li>
+                <a
+                  href={`/lawyers/${a}`}
+                  class="flex items-center justify-between px-2 py-1.5 rounded-lg text-sm
+                       text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition-colors group capitalize"
+                >
+                  <span>{a.replace(/-/g, " ")}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-brand-500">
+                    {byArea[a].length}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main: all firms grid -->
+    <main class="lg:col-span-3">
+      <div class="flex items-center justify-between mb-5">
+        <p class="text-sm text-slate-500">
+          Showing <span class="font-medium text-slate-700"
+            >{allFirms.length}</span
+          > firms
+        </p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {allFirms.map((firm) => <FirmCard firm={firm} />)}
+      </div>
+    </main>
+  </div>
+</Base>
